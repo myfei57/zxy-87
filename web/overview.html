@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>燃机总览</title>
+<style>
+body { font-family: "Microsoft YaHei", sans-serif; margin: 0; background: #f2f4f7; }
+header { background: #1d3557; color: #fff; padding: 14px 24px; }
+nav a { color: #a8dadc; margin-right: 18px; text-decoration: none; }
+nav a.active { color: #fff; font-weight: bold; }
+main { padding: 20px; }
+.card { background: #fff; border-radius: 8px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.lamp { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+.lamp.ok { background: #2a9d8f; }
+.lamp.warn { background: #e9c46a; }
+.lamp.bad { background: #e63946; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; }
+.chip { background: #edf2f7; border-radius: 6px; padding: 6px 10px; font-size: 13px; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #dbe1e8; padding: 8px; text-align: left; font-size: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>燃气轮机点火与防喘振控制平台</h1>
+  <nav>
+    <a class="active" href="/web/overview.html">总览</a>
+    <a href="/web/operations.html">操作</a>
+    <a href="/web/records.html">审计记录</a>
+  </nav>
+</header>
+<main>
+  <div class="card">
+    <h2>机组状态灯</h2>
+    <div id="lamps"></div>
+  </div>
+  <div class="card">
+    <h2>告警列表</h2>
+    <div id="alarms"></div>
+  </div>
+  <div class="card">
+    <h2>运行数据</h2>
+    <table>
+      <thead><tr><th>机组</th><th>阶段</th><th>转速</th><th>负荷</th><th>燃料设定</th><th>排气温度</th><th>放气阀</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</main>
+<script>
+function lamp(ok) {
+  return '<span class="lamp ' + (ok ? 'ok' : 'bad') + '"></span>';
+}
+async function refresh() {
+  const res = await fetch('/api/state');
+  const units = await res.json();
+  let lamps = '', alarms = '', rows = '';
+  for (const u of units) {
+    const healthy = !u.Alarm && u.FuelLatch === '';
+    lamps += '<div class="chip">' + lamp(healthy) + (u.Unit || '未注册') + '</div>';
+    if (u.Alarm || u.FuelLatch) {
+      alarms += '<div class="chip">' + (u.Unit || '?') + ' ' + (u.Alarm || '燃料闩锁') + '</div>';
+    }
+    rows += '<tr><td>' + (u.Unit || '') + '</td><td>' + u.Phase + '</td><td>' + u.Speed + '</td><td>' + u.Load + '</td><td>' + u.Setpoint + '</td><td>' + u.ExhaustTemp + '</td><td>' + u.BleedPos + '</td></tr>';
+  }
+  document.getElementById('lamps').innerHTML = lamps || '<span>暂无机组</span>';
+  document.getElementById('alarms').innerHTML = alarms || '<span>无告警</span>';
+  document.getElementById('rows').innerHTML = rows;
+}
+refresh();
+setInterval(refresh, 3000);
+</script>
+</body>
+</html>
