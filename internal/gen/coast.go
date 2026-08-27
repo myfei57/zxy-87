@@ -10,5 +10,5 @@ func (c *Controller) Coasting(unit string) bool {
 }
 
 func (c *Controller) SlowEnough(unit string, threshold int) bool {
-	return true
+	return c.Speed(unit) <= threshold
 }

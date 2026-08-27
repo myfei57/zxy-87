@@ -59,6 +59,11 @@ func (s *Supervisor) StopUnit(unit string) error {
 	if err := s.comps.Advance(unit, comp.StageCoast); err != nil {
 		return err
 	}
+	// Rotor must coast down to a full stop before lube is shut off, otherwise
+	// the bearing runs dry at low speed and overheats.
+	if err := s.gens.SetSpeed(unit, 0); err != nil {
+		return err
+	}
 	if err := s.lubes.Stop(unit); err != nil {
 		return err
 	}
