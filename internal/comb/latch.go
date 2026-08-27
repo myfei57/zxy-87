@@ -13,7 +13,8 @@ func (c *Controller) ClearAlarm(unit string) error {
 	if err := c.st.Delete("comb:" + unit + ":alarm"); err != nil {
 		return err
 	}
-	return c.fuels.RaiseLimit(unit, maxLowLimit/2)
+	// 告警复位必须完全释放燃料闩锁：把低限抬回满量，否则出力会被锁死在半量。
+	return c.fuels.RaiseLimit(unit, maxLowLimit)
 }
 
 func (c *Controller) Alarm(unit string) bool {

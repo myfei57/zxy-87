@@ -10,7 +10,7 @@ func (c *Controller) LowerLimit(unit string, value int) error {
 }
 
 func (c *Controller) RaiseLimit(unit string, value int) error {
-	if err := c.st.Put("fuel:"+unit+":limit", strconv.Itoa(value)); err != nil {
+	if err := c.st.Put("fuel:"+unit+":lowlimit", strconv.Itoa(value)); err != nil {
 		return err
 	}
 	return nil
