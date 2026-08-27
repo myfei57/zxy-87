@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>审计记录</title>
+<style>
+body { font-family: "Microsoft YaHei", sans-serif; margin: 0; background: #f2f4f7; }
+header { background: #1d3557; color: #fff; padding: 14px 24px; }
+nav a { color: #a8dadc; margin-right: 18px; text-decoration: none; }
+nav a.active { color: #fff; font-weight: bold; }
+main { padding: 20px; }
+.card { background: #fff; border-radius: 8px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #dbe1e8; padding: 8px; text-align: left; font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>审计与记录查询</h1>
+  <nav>
+    <a href="/web/overview.html">总览</a>
+    <a href="/web/operations.html">操作</a>
+    <a class="active" href="/web/records.html">审计记录</a>
+  </nav>
+</header>
+<main>
+  <div class="card">
+    <table>
+      <thead><tr><th>时间</th><th>类别</th><th>机组</th><th>详情</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</main>
+<script>
+async function refresh() {
+  const res = await fetch('/api/audit');
+  const records = await res.json();
+  let rows = '';
+  for (const rec of records) {
+    rows += '<tr><td>' + (rec.at || '') + '</td><td>' + (rec.kind || '') + '</td><td>' + (rec.unit || '') + '</td><td>' + (rec.detail || '') + '</td></tr>';
+  }
+  document.getElementById('rows').innerHTML = rows || '<tr><td colspan="4">暂无记录</td></tr>';
+}
+refresh();
+setInterval(refresh, 5000);
+</script>
+</body>
+</html>

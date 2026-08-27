@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>机组操作</title>
+<style>
+body { font-family: "Microsoft YaHei", sans-serif; margin: 0; background: #f2f4f7; }
+header { background: #1d3557; color: #fff; padding: 14px 24px; }
+nav a { color: #a8dadc; margin-right: 18px; text-decoration: none; }
+nav a.active { color: #fff; font-weight: bold; }
+main { padding: 20px; }
+.card { background: #fff; border-radius: 8px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+button { margin: 4px; padding: 8px 14px; border: 0; border-radius: 6px; background: #457b9d; color: #fff; cursor: pointer; }
+input { width: 120px; padding: 6px; margin: 4px; border: 1px solid #cbd5e0; border-radius: 6px; }
+label { font-size: 13px; color: #4a5568; }
+#result { white-space: pre-wrap; background: #0b1a2a; color: #7fffd4; padding: 12px; border-radius: 8px; font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>机组操作台</h1>
+  <nav>
+    <a href="/web/overview.html">总览</a>
+    <a class="active" href="/web/operations.html">操作</a>
+    <a href="/web/records.html">审计记录</a>
+  </nav>
+</header>
+<main>
+  <div class="card">
+    <label>机组编号 <input id="unit" value="U1"></label>
+    <label>密封气压 <input id="sealPressure" value="30"></label>
+    <label>润滑油压 <input id="lubePressure" value="40"></label>
+    <label>排气温度 <input id="temp" value="540"></label>
+    <label>放气阀开度 <input id="position" value="30"></label>
+  </div>
+  <div class="card">
+    <button onclick="post('/api/unit/start', {})">一键启动</button>
+    <button onclick="post('/api/unit/stop', {})">一键停机</button>
+    <button onclick="post('/api/seal/establish', {pressure:num('sealPressure')})">建立密封气</button>
+    <button onclick="post('/api/lube/establish', {pressure:num('lubePressure')})">建立油压</button>
+    <button onclick="post('/api/ign/crank', {})">盘车</button>
+    <button onclick="post('/api/fuel/open', {})">开燃料阀</button>
+    <button onclick="post('/api/ign/fire', {})">点火</button>
+    <button onclick="post('/api/bleed/valve', {position:num('position')})">调放气阀</button>
+    <button onclick="post('/api/bleed/close', {})">关放气阀</button>
+    <button onclick="post('/api/comb/sample', {temp:num('temp')})">采样排气温度</button>
+    <button onclick="post('/api/comb/reset', {})">复位排气告警</button>
+    <button onclick="post('/api/comb/reload', {})">允许加载</button>
+  </div>
+  <div class="card">
+    <h2>最近操作结果</h2>
+    <pre id="result">等待操作...</pre>
+  </div>
+</main>
+<script>
+function num(id) { return parseInt(document.getElementById(id).value, 10) || 0; }
+async function post(path, extra) {
+  const unit = document.getElementById('unit').value;
+  const body = Object.assign({unit: unit}, extra);
+  const res = await fetch(path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  const data = await res.json();
+  document.getElementById('result').textContent = path + '\n' + JSON.stringify(data, null, 2);
+}
+</script>
+</body>
+</html>
